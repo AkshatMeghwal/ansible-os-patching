@@ -1,0 +1,20 @@
+---
+- name: Check uptime
+  command: uptime
+  register: uptime_output
+
+- name: Check disk usage
+  command: df -h /
+  register: disk_output
+
+- name: Check kernel
+  command: uname -r
+  register: kernel_output
+
+- name: Save postcheck report
+  copy:
+    content: |
+      UPTIME: {{ uptime_output.stdout }}
+      DISK: {{ disk_output.stdout }}
+      KERNEL: {{ kernel_output.stdout }}
+    dest: /tmp/postcheck_report.txt

@@ -1,0 +1,40 @@
+---
+- name: Show OS Family
+  debug:
+    var: ansible_os_family
+
+# =========================
+# Debian / Ubuntu
+# =========================
+- name: Update apt cache
+  apt:
+    update_cache: yes
+  when: ansible_os_family == "Debian"
+
+- name: Upgrade packages (Debian)
+  apt:
+    upgrade: dist
+  when: ansible_os_family == "Debian"
+
+# =========================
+# RedHat / Amazon Linux
+# =========================
+- name: Update packages (RedHat)
+  yum:
+    name: "*"
+    state: latest
+  when: ansible_os_family == "RedHat"
+
+# =========================
+# Reboot Handling
+# =========================
+- name: Check reboot required
+  stat:
+    path: /var/run/reboot-required
+  register: reboot_status
+  when: ansible_os_family == "Debian"
+
+- name: Reboot if required
+  reboot:
+    msg: "Reboot after patching"
+  when: reboot_status.stat.exists | default(false)

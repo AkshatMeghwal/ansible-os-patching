@@ -1,0 +1,8 @@
+- name: Full patching workflow
+  hosts: web
+  become: yes
+
+  roles:
+    - precheck
+    - patch
+    - postcheck

@@ -1,0 +1,30 @@
+---
+- name: Gather facts
+  setup:
+
+- name: Show OS
+  debug:
+    var: ansible_os_family
+
+# 🔹 Connectivity check (implicit via Ansible)
+
+- name: Check disk usage %
+  shell: df / | awk 'NR==2 {print $5}' | sed 's/%//'
+  register: disk_percent
+
+- name: Fail if disk usage too high
+  fail:
+    msg: "Disk usage is above allowed threshold ({{ disk_threshold }}%). Aborting patching."
+  when: disk_percent.stdout | int > disk_threshold
+
+- name: Check uptime
+  command: uptime
+  register: uptime_output
+
+- name: Save precheck report
+  copy:
+    content: |
+      OS: {{ ansible_os_family }}
+      UPTIME: {{ uptime_output.stdout }}
+      DISK_USAGE: {{ disk_percent.stdout }}%
+    dest: /tmp/precheck_report.txt

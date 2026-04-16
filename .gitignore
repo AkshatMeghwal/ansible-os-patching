@@ -1,0 +1,5 @@
+*.pem
+*.log
+*.retry
+__pycache__/
+.env
